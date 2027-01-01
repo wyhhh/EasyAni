@@ -1,4 +1,75 @@
-﻿
+# 目录
+
+- [简介](#简介)
+  - [特性](#特性)
+- [基本概念](#基本概念)
+  - [核心 AniCore](#核心-anicore)
+  - [阶段 Stage](#阶段-stage)
+    - [PlayType](#playtype)
+      - [六种 PlayType](#六种-playtype)
+      - [Until 如何切换 PlayType](#until-如何切换-playtype)
+      - [Duration 如何切换 PlayType](#duration-如何切换-playtype)
+      - [对 Loop 和 ChainLoop 的语义](#对-loop-和-chainloop-的语义)
+      - [注意事项](#注意事项)
+      - [小结](#小结)
+  - [分组 Group](#分组-group)
+  - [伴随 With](#伴随-with)
+  - [链 Chain](#链-chain)
+  - [关系图](#关系图)
+  - [小结](#小结-1)
+- [快速上手](#快速上手)
+  - [1. 最简单的 Tween](#1-最简单的-tween)
+  - [2. 手动控制的 Tween](#2-手动控制的-tween)
+  - [3. Stage 与多阶段](#3-stage-与多阶段)
+  - [4. Loop 与 LoopMode](#4-loop-与-loopmode)
+  - [5. Group 分组管理](#5-group-分组管理)
+  - [6. With 伴随元素](#6-with-伴随元素)
+  - [7. Chain 链式播放](#7-chain-链式播放)
+  - [8. ChainLoop 与 Until](#8-chainloop-与-until)
+  - [9. Timer](#9-timer)
+  - [10. PingPong 往复运动](#10-pingpong-往复运动)
+  - [11. 颜色与 Alpha](#11-颜色与-alpha)
+  - [12. 动画控制与 Animator](#12-动画控制与-animator)
+  - [13. Pool 对象池](#13-pool-对象池)
+  - [14. 生命周期绑定](#14-生命周期绑定)
+  - [15. 场景加载行为](#15-场景加载行为)
+  - [16. MonoScripts 的使用](#16-monoscripts-的使用)
+  - [小结](#小结-2)
+- [生命周期 Lifetime](#生命周期-lifetime)
+  - [Owned](#owned)
+  - [Cache](#cache)
+  - [Pool](#pool)
+  - [OneShot](#oneshot)
+  - [Global](#global)
+  - [Chain](#chain)
+  - [过期 Expire](#过期-expire)
+  - [生命周期与场景加载](#生命周期与场景加载)
+  - [小结](#小结-3)
+- [惯用模式](#惯用模式)
+  - [初始化](#初始化)
+  - [Cached 动态编译](#cached-动态编译)
+  - [Guard防御模式](#guard防御模式)
+  - [Replace替换模式](#replace替换模式)
+  - [多段动画模式](#多段动画模式)
+- [性能优化](#性能优化)
+  - [先分清成本来源](#先分清成本来源)
+  - [策略一：用缓存替代一次性创建（收益最大）](#策略一用缓存替代一次性创建收益最大)
+  - [策略二：把 OneShot 提升为可复用的 Owned](#策略二把-oneshot-提升为可复用的-owned)
+  - [策略三：需要传参时用 Ctx，而不是闭包](#策略三需要传参时用-ctx而不是闭包)
+  - [策略四：优先基础 Tween，其次扩展 Tween（Ctx），最后 Custom](#策略四优先基础-tween其次扩展-tweenctx最后-custom)
+  - [策略五：预热对象池](#策略五预热对象池)
+  - [策略六：同类高频特效用 Ani.Pool](#策略六同类高频特效用-anipool)
+  - [策略七：避免运行中改配置（Cache/Global 用 Recompile）](#策略七避免运行中改配置cacheglobal-用-recompile)
+  - [策略八：同属性动画用替换模式，而不是并存](#策略八同属性动画用替换模式而不是并存)
+  - [什么时候不用优化](#什么时候不用优化)
+  - [小结](#小结-4)
+- [未定义行为（UB）](#未定义行为ub)
+  - [生命周期与未定义行为（UB）](#生命周期与未定义行为ub)
+  - [Null Ani](#null-ani)
+- [交流群](#交流群)
+
+
+
 # 简介
 
 什么是 EasyAni？我最初的目的是设计一个方便控制 Animator 2D 动画的容器。
@@ -14,15 +85,19 @@
 ## 特性
 
 - **API 简洁易用，链式调用方便清晰；运行时 0 Alloc**[^1]：
-  
+
   - **基础 Tween**（`Move` / `Scale` / `Rotate` / `RotateEuler` / `Color` / `Alpha` / `Text` 系列）：启动与运行均无 Alloc（字符串拼接除外）。
   - **扩展 Tween**（`CustomFloat` / `CustomVec3` / `CustomColor`、形状类 `Circle` / `Arc` / `Sector` / `Ellipse` / `Spiral` 等）：**用 `Ctx` 传参后无闭包开销**，启动仅首次的静态委托创建（一次性，委托本身可复用），运行时无 Alloc（字符串拼接除外）；形状类所需的 `ArcTable` / `CubicSplineData` 等也走对象池，不额外分配。
   - **`Custom`（Anti-Closure）**：库侧无闭包，首次有一次性委托 Alloc；`V` 为值类型时，首次 reset 及开启 `ResetOnLoop` 后每轮 reset 有装箱，运行期有拆箱（不分配）。
-  
+
   > 扩展 Tween 的传参现在推荐用 `Ctx`（见《性能优化》策略三），它从对象池领取、随 Ani 自动归还，替代闭包捕获，从而把「启动闭包」成本降到 0。
+
 - **功能丰富、种类齐全、极度灵活**：支持协程 / 异步、各种 Tween、Tween 扩展、Tween 预设、Mono 脚本，以及检视器、控制器、Cfg 声明式编程。EasyAni 不只是 Tween / 动画库，更是一套完整工具包，方便制作与调试简单动画。
+
 - **动画编排组合能力极其强大：**支持Stage，With，Group，Chain，Ctrl等等抽象原语，应有尽有，满足各种编排组合需求。
+
 - **作者自用、持续维护**：文档示例友好，持续更新完善中，现已支持 `Unity7`。
+
 - **目标**：成为最好用、功能最全，同时兼具性能的 Tween / 动画库。
 
 
@@ -1028,7 +1103,7 @@ EasyAni 的“编译”机制，核心目的是：
 可以理解为两步：
 
 1. **写配置**：调用 `MoveTo`、`Ease`、`Delay` 等方法就已经生效，即把参数写入了Ani结构体中。
-3. **播放**：用已经编译好的结构运行，可以反复播放
+2. **播放**：用已经编译好的结构运行，可以反复播放
 
 编译之后：
 
@@ -1240,12 +1315,12 @@ using (new Recompilable(cacheAni))
 
 它作用于**所有生命周期**，语义分两层：
 
-| 生命周期 | `CompileLock(true)` | `CompileLock(false)` |
-|---|---|---|
-| **非 `Cache` / `Global`**（`Owned` / `OneShot` / `Pool` / `Chain`） | 不能编译 | **能编译**（只看 `CompileLock`） |
-| **`Cache` / `Global` 未启动** | 不能编译 | **能编译**（只看 `CompileLock`） |
-| **`Cache` / `Global` 已启动** | 不能编译 | **不能编译**（`started` 锁定，`CompileLock(false)` 无效） |
-| **`Cache` / `Global` 已启动 + `Recompilable`** | **不能编译**（强制锁优先） | **能编译**（`Recompilable` 临时解锁） |
+| 生命周期                                                     | `CompileLock(true)`        | `CompileLock(false)`                                      |
+| ------------------------------------------------------------ | -------------------------- | --------------------------------------------------------- |
+| **非 `Cache` / `Global`**（`Owned` / `OneShot` / `Pool` / `Chain`） | 不能编译                   | **能编译**（只看 `CompileLock`）                          |
+| **`Cache` / `Global` 未启动**                                | 不能编译                   | **能编译**（只看 `CompileLock`）                          |
+| **`Cache` / `Global` 已启动**                                | 不能编译                   | **不能编译**（`started` 锁定，`CompileLock(false)` 无效） |
+| **`Cache` / `Global` 已启动 + `Recompilable`**               | **不能编译**（强制锁优先） | **能编译**（`Recompilable` 临时解锁）                     |
 
 关键点：
 
@@ -1270,6 +1345,7 @@ ani.compileLock = false;
 ani.MoveTo(target).CompileLock().Play();
 
 ```
+
 典型场景：
 
 - **配置好后冻结**：防止后续代码误改一个已经调好的 Ani。
@@ -1283,7 +1359,7 @@ ani.MoveTo(target).CompileLock().Play();
 > ```
 > using (new Ani.Recompilable(cacheAni))
 > {
->     cacheAni.Delay(2f).MoveTo(target);
+>  cacheAni.Delay(2f).MoveTo(target);
 > }
 > ```
 >
