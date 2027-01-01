@@ -790,7 +790,7 @@ public enum Lifetime
 - 生命周期由用户自己管理
 - 需要手动 `Dispose`，否则不会自动回收
 - 可以在 MonoBehaviour 的 `OnDestroy` 中手动 Dispose
-- 也可以用 `OnGoDispose` 绑定宿主生命周期
+- 也可以用 `OnGoDestroy` 绑定宿主生命周期
 
 适合：
 
@@ -817,7 +817,7 @@ var ani = Ani.Stage(...);
 
 - 会自动缓存到 Map 中
 - 长期存在
-- 除非手动 Dispose，或者绑定了 `OnGoDispose`
+- 除非手动 Dispose，或者绑定了 `OnGoDestroy`
 - 可以被复用，避免重复创建
 
 适合：
@@ -1551,7 +1551,7 @@ var ani = go.MoveTo(target, 1f).Owned().Play();
 
 
 
-`Owned` 的生命周期由你管理（`Dispose` 或 `OnGoDispose`），**适合"同一个动画反复播"的场景**。代价是要自己管释放。
+`Owned` 的生命周期由你管理（`Dispose` 或 `OnGoDestroy`），**适合"同一个动画反复播"的场景**。代价是要自己管释放。
 
 
 
@@ -1759,7 +1759,7 @@ void OnPointerEnter()
 | 场景                     | 策略                                                  |
 | :----------------------- | :---------------------------------------------------- |
 | 反复播放同一动画         | `Ani.Cache` 替代 `DO`，或 `Stage(...)`                |
-| 需要长期控制             | `Owned` 生命周期 + 手动 `Dispose` / `OnGoDispose`     |
+| 需要长期控制             | `Owned` 生命周期 + 手动 `Dispose` / `OnGoDestroy`     |
 | 扩展 Tween 需要传参      | **用 `Ctx` 替代闭包**（启动 0 闭包）                  |
 | 高频、值类型、每帧运行   | 扩展 Tween（`Ctx`，0 闭包 0 运行 alloc）优于 `Custom` |
 | 高频创建、短命、引用类型 | `Custom` 可能更省                                     |
@@ -1817,12 +1817,12 @@ EasyAni 为了性能，不会在每次访问目标组件（`GameObject`、`Trans
 #### 1. 绑定生命周期
 
 ```csharp
-ani.OnGoDispose();
+ani.OnGoDestroy();
 ```
 
 宿主销毁时自动释放当前 Ani。
 
-注意：`OnGoDispose()` 绑定的是当前 Ani 所归属的 `GameObject`。
+注意：`OnGoDestroy()` 绑定的是当前 Ani 所归属的 `GameObject`。
 如果该 Ani 是通过不绑定 `GameObject` 的方式创建的，则无法生效。
 单独使用 Tween 扩展时通常是 OneShot，生命周期较短，一般不需要考虑这个问题。
 
@@ -1836,7 +1836,7 @@ ani.OnGoDispose();
 void Start()
 {
     ani = Ani.Stage(20f, go).MoveTo(new Vector3(10, 10))
-        .OnGoDispose().Play();
+        .OnGoDestroy().Play();
 }
 
 void Update()
@@ -1849,7 +1849,7 @@ void Update()
 }
 ```
 
-如果你使用的是 `Destroy`，则不需要手动 `Stop`。因为 `Destroy` 是延迟销毁，当前帧内对象仍然存活，Ani 不会访问到已销毁对象；而帧末尾 `OnDestroy` 触发时，`OnGoDispose` 会同步释放 Ani，所以是安全的。
+如果你使用的是 `Destroy`，则不需要手动 `Stop`。因为 `Destroy` 是延迟销毁，当前帧内对象仍然存活，Ani 不会访问到已销毁对象；而帧末尾 `OnDestroy` 触发时，`OnGoDestroy` 会同步释放 Ani，所以是安全的。
 
 **当然，你也可以开启安全模式`EasyAni.safeMode = true`，这样在发布后也能自动捕获调度时的异常并自动`Dispose`。**
 
