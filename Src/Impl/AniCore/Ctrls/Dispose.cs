@@ -48,7 +48,6 @@ partial class AniCore
 
         // 记得恢复这个：
         initState.RecoverAll(this);
-
         // 我们先从调度列表中remove：
         RemoveFromScheduler();
         ClearAndReturn();

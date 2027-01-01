@@ -257,9 +257,8 @@ namespace EasyAniLib
         /// 是否包含 Timer 由 <paramref name="filter"/> 决定，默认只操作普通 Ani。
         /// </summary>
         /// <param name="filter">操作范围。默认只操作普通 Ani，不含 Timer。</param>
-        /// <param name="disposeWith">是否同步释放每个 Ani 绑定的 With 元素？</param>
         /// <returns>返回操作了多少个，范围与 <paramref name="filter"/> 一致。</returns>
-        public static int DisposeAll(Filter filter = Filter.All, bool disposeWith = true) => DisposeAllImpl(filter, disposeWith);
+        public static int DisposeAll(Filter filter = Filter.All) => DisposeAllImpl(filter);
 
 #endregion
 

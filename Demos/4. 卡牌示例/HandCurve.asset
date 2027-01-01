@@ -18,11 +18,11 @@ MonoBehaviour:
     outTangent: {x: 0.74206007, y: 0.32046914, z: 0}
     inMode: 0
     outMode: 0
-  - position: {x: -0.012303114, y: -2.13, z: 0}
-    inTangent: {x: -2.2525058, y: 0, z: -0}
+  - position: {x: -0.078882694, y: -2.1278436, z: 0}
+    inTangent: {x: -2.2195182, y: 0, z: -0}
     outTangent: {x: 2.2525058, y: -0, z: 0}
-    inMode: 1
-    outMode: 1
+    inMode: 0
+    outMode: 0
   - position: {x: 4.424272, y: -3.0524569, z: 0}
     inTangent: {x: -0.7087052, y: 0.39564478, z: -0}
     outTangent: {x: 0.7420601, y: -0.41426563, z: 0}

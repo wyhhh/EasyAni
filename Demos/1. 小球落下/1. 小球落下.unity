@@ -271,7 +271,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90eadf8cd4c60524ab584d8b6c8e6b84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: EasyAni::Demo1
-  linkWay: 1
+  linkWay: 5
   b1: {fileID: 133960177}
   b2: {fileID: 561036070}
   b3: {fileID: 1217878391}

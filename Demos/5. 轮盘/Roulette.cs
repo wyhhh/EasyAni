@@ -34,7 +34,7 @@ sealed class Roulette : MonoBehaviour
             .ResetOnStage()
             .OnPlay(_ => Log.Info($"「{Time.frameCount}」 开始轮盘！"))
             // 添加到group中方便统一控制
-            .Group(groupName).Name("PointerRotate")
+            .Group(groupName)
             // 然后我们让这个字体yoyo的效果：
             .WithStart(Ani.Stage(0.25f).FontSize(text, 42, 60).LoopYoyo());
 
@@ -52,7 +52,10 @@ sealed class Roulette : MonoBehaviour
             // 这里我们不用自带的完成事件而用With方便统一控制：
             .With(
                 // 开始减速：
-                rotAni.SpeedLerp(4, 0, speedUpTime).EaseOutSine().OnComplete(c_ =>
+                rotAni.SpeedLerp(4, 0, speedUpTime)
+                    .Name("speed lerp1")
+                    .EaseOutSine().OnComplete(c_ =>
+                
                 {
                     // 这个减速完成后停止轮盘：
                     c_.arg.rotAni.Stop();

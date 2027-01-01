@@ -177,9 +177,9 @@ namespace EasyAniLib
             return ForEachAllRaw(cb, filter);
         }
 
-        static int DisposeAllImpl(Filter filter, bool disposeWith)
+        static int DisposeAllImpl(Filter filter)
         {
-            Log.Warning($"{nameof(EasyAni)}: {nameof(DisposeAll)} 会销毁所有匹配的 Ani（包括正在运行的，disposeWith={disposeWith} 时同步释放 With 元素）。" +
+            Log.Warning($"{nameof(EasyAni)}: {nameof(DisposeAll)} 会销毁所有匹配的 Ani。" +
                         $"销毁后 Ani 句柄过期，再操作是未定义行为；正在运行的 Ani 不会触发 OnComplete。" +
                         $"如果只想销毁某一组，用 {nameof(Filter)} 缩小范围（如 {nameof(Filter)}.{nameof(Filter.Ani)}）。 *全部 {nameof(Ani.Dispose)} 可能会改变程序逻辑，慎用。");
 
@@ -188,10 +188,12 @@ namespace EasyAniLib
             Ani.ClearGlobals();
             Ani.ClearPoolMgrs();
 
-            return ForEachAllImpl(static c =>
+            return ForEachAllImpl(static ani =>
             {
-                Group.DisposeAny(c.ani, c.arg);
-            }, disposeWith, filter);
+                // 这里不能包含withs，因为这些元素是从core中维护的
+                // 所以导致会重复dispose：
+                Group.DisposeAny(ani, false);
+            },  filter);
         }
 
         static int ForEachAllImpl<T>(AniAction<T> cb, T arg, Filter filter)
