@@ -1927,7 +1927,21 @@ ani.LoadedBehavior(Behavior.Stop);
 
 这同样属于未定义行为的一种。
 
+# 版本规则
 
+本项目在 `1.0.0` 之前为测试版，版本号遵循 `0.x.y`：
+
+- `0`：测试版，API 尚不稳定；
+- `x`（MINOR）：**break change**，如修改/删除/重命名既有 API、改变行为等；
+- `y`（PATCH）：向后兼容的小改动，如新增 API、修复 bug、文档更新等；
+- `1.0.0`：正式版，API 趋于稳定。
+
+示例：
+
+- `0.1.0`：首个测试版；
+- `0.1.1`：兼容追加（如新增 `DORadius`/`DOHeight`）；
+- `0.2.0`：break change（如重命名/删除 API）；
+- `1.0.0`：正式版。
 
 # 交流群
 
@@ -1951,4 +1965,3 @@ ani.LoadedBehavior(Behavior.Stop);
     - 编辑器调试 API
       常规播放与调度路径不产生额外 GC 分配。
     - 各种字符串操作
-    - Cfg class等等。

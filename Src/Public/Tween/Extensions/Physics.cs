@@ -113,6 +113,38 @@ namespace EasyAniLib
             => cantCompile ? LogCantCompile(nameof(LookAtDynamic)) : LookAtDynamicAndSet(towards, axisLock, up);
 
 #endregion
+
+#region Collider
+
+        /// <summary>
+        /// 对 <see cref="CapsuleCollider.radius"/> 做 Tween：从 <paramref name="from"/> 插值到 <paramref name="to"/>。
+        /// <para/>
+        /// 注意：<see cref="CapsuleCollider"/> 要求 <c>height &gt;= 2 * radius</c>，
+        /// 目标值需保证合法，否则会被物理引擎 clamp。
+        /// 修改 Collider 尺寸会在下一帧物理更新时生效，高频修改有物理重建开销。
+        /// </summary>
+        /// <param name="c">目标胶囊碰撞体。</param>
+        /// <param name="from">起始半径。</param>
+        /// <param name="to">目标半径。</param>
+        /// <returns>当前 Ani，支持链式调用。</returns>
+        public Ani Radius(CapsuleCollider c, float from, float to)
+            => CustomFloat(from, to).Setter(ctx => ctx.arg.radius = ctx.val, c);
+
+        /// <summary>
+        /// 对 <see cref="CapsuleCollider.height"/> 做 Tween：从 <paramref name="from"/> 插值到 <paramref name="to"/>。
+        /// <para/>
+        /// 注意：<see cref="CapsuleCollider"/> 要求 <c>height &gt;= 2 * radius</c>，
+        /// 目标值需保证合法，否则会被物理引擎 clamp。
+        /// 修改 Collider 尺寸会在下一帧物理更新时生效，高频修改有物理重建开销。
+        /// </summary>
+        /// <param name="c">目标胶囊碰撞体。</param>
+        /// <param name="from">起始高度。</param>
+        /// <param name="to">目标高度。</param>
+        /// <returns>当前 Ani，支持链式调用。</returns>
+        public Ani Height(CapsuleCollider c, float from, float to)
+            => CustomFloat(from, to).Setter(ctx => ctx.arg.height = ctx.val, c);
+
+#endregion
     }
 
     partial class Tween
@@ -269,6 +301,76 @@ namespace EasyAniLib
         public static Ani DOLookAtDynamic(this MonoBehaviour mb, Vector3 towards, float time = 1,
             AxisLock axisLock = AxisLock.None, Vector3? up = null)
             => mb.gameObject.DOLookAtDynamic(towards, time, axisLock, up);
+
+#endregion
+
+#region Colldier
+
+        /// <summary>
+        /// 对 CapsuleCollider.radius 做 Tween：从 <paramref name="from"/> 插值到 <paramref name="to"/>，时长 <paramref name="time"/> 秒，自动播放。
+        /// </summary>
+        /// <param name="c">目标胶囊碰撞体。</param>
+        /// <param name="from">起始半径。</param>
+        /// <param name="to">目标半径。</param>
+        /// <param name="time">持续时间（秒）。默认 1。</param>
+        /// <returns>驱动该 Tween 的 Ani 句柄。</returns>
+        public static Ani DORadius(this CapsuleCollider c, float from, float to, float time = 1f) =>
+            Ani.TweenSet(time, c.gameObject).Radius(c, from, to).PlayTweenLike();
+
+        /// <summary>
+        /// 对 GameObject 上的 CapsuleCollider.radius 做 Tween：从 <paramref name="from"/> 插值到 <paramref name="to"/>，时长 <paramref name="time"/> 秒，自动播放。
+        /// </summary>
+        /// <param name="go">目标 GameObject（自动查找 CapsuleCollider）。</param>
+        /// <param name="from">起始半径。</param>
+        /// <param name="to">目标半径。</param>
+        /// <param name="time">持续时间（秒）。默认 1。</param>
+        /// <returns>驱动该 Tween 的 Ani 句柄。</returns>
+        public static Ani DORadius(this GameObject go, float from, float to, float time = 1f) =>
+            go.GetCompo<CapsuleCollider>(nameof(DORadius)).DORadius(from, to, time);
+
+        /// <summary>
+        /// 对 MonoBehaviour 所在 GameObject 上的 CapsuleCollider.radius 做 Tween。
+        /// </summary>
+        /// <param name="mb">目标 MonoBehaviour（自动查找其 GameObject 上的 CapsuleCollider）。</param>
+        /// <param name="from">起始半径。</param>
+        /// <param name="to">目标半径。</param>
+        /// <param name="time">持续时间（秒）。默认 1。</param>
+        /// <returns>驱动该 Tween 的 Ani 句柄。</returns>
+        public static Ani DORadius(this MonoBehaviour mb, float from, float to, float time = 1f) =>
+            mb.gameObject.DORadius(from, to, time);
+
+        /// <summary>
+        /// 对 CapsuleCollider.height 做 Tween：从 <paramref name="from"/> 插值到 <paramref name="to"/>，时长 <paramref name="time"/> 秒，自动播放。
+        /// </summary>
+        /// <param name="c">目标胶囊碰撞体。</param>
+        /// <param name="from">起始高度。</param>
+        /// <param name="to">目标高度。</param>
+        /// <param name="time">持续时间（秒）。默认 1。</param>
+        /// <returns>驱动该 Tween 的 Ani 句柄。</returns>
+        public static Ani DOHeight(this CapsuleCollider c, float from, float to, float time = 1f) =>
+            Ani.TweenSet(time, c.gameObject).Height(c, from, to).PlayTweenLike();
+
+        /// <summary>
+        /// 对 GameObject 上的 CapsuleCollider.height 做 Tween：从 <paramref name="from"/> 插值到 <paramref name="to"/>，时长 <paramref name="time"/> 秒，自动播放。
+        /// </summary>
+        /// <param name="go">目标 GameObject（自动查找 CapsuleCollider）。</param>
+        /// <param name="from">起始高度。</param>
+        /// <param name="to">目标高度。</param>
+        /// <param name="time">持续时间（秒）。默认 1。</param>
+        /// <returns>驱动该 Tween 的 Ani 句柄。</returns>
+        public static Ani DOHeight(this GameObject go, float from, float to, float time = 1f) =>
+            go.GetCompo<CapsuleCollider>(nameof(DOHeight)).DOHeight(from, to, time);
+
+        /// <summary>
+        /// 对 MonoBehaviour 所在 GameObject 上的 CapsuleCollider.height 做 Tween。
+        /// </summary>
+        /// <param name="mb">目标 MonoBehaviour（自动查找其 GameObject 上的 CapsuleCollider）。</param>
+        /// <param name="from">起始高度。</param>
+        /// <param name="to">目标高度。</param>
+        /// <param name="time">持续时间（秒）。默认 1。</param>
+        /// <returns>驱动该 Tween 的 Ani 句柄。</returns>
+        public static Ani DOHeight(this MonoBehaviour mb, float from, float to, float time = 1f) =>
+            mb.gameObject.DOHeight(from, to, time);
 
 #endregion
     }
