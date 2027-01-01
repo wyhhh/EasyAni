@@ -378,15 +378,9 @@ ani.ChainLoop().Until(ctx => done);     // ChainLoop 直到 done
 
 Group 用于把多个 Ani 归到同一组，方便统一 Pause / Resume / Stop / Dispose 等。
 
-默认情况下，所有 Ani 都会被归到默认分组：
-
-```csharp
-public const string DefaultGroup = "Default";
-```
 
 
-
-如果不想让某个 Ani 进入默认分组，可以手动指定：
+如果想让某个 Ani 进入分组，可以手动指定：
 
 ```csharp
 ani.Group("UI");
