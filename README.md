@@ -499,12 +499,14 @@ gameObject.DOMoveTo(new Vector3(10, 10), 1f);
 
 从当前位置移动到 `(10, 10)`，耗时 1 秒，自动播放。
 
+或者加上 `.Pause()` 让这个 Tween 都暂停而不自动播放。
+
 
 
 ### 2. 手动控制的 Tween
 
 ```csharp
-var ani = gameObject.MoveTo(new Vector3(10, 10), 1f).Play();
+var ani = Ani.Stage(2f, gameObject).MoveTo(new Vector3(10, 10), 1f).Play();
 ```
 
 `MoveTo` 只创建，不自动播放，返回的 `Ani` 可以继续控制：
