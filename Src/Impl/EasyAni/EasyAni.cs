@@ -19,12 +19,10 @@ namespace EasyAniLib
                 throw Log.NewArgumentOutOfRangeException(null,
                     $"在设置 {nameof(EasyAni)}.{method} 时对象池容量参数不能小于0");
 
-#if UNITY_EDITOR && !UNITY_7000_0_OR_NEWER
+            // 现在调整到编译后也做，因为静态变量在重新加载当前场景后
+            // Unity 并不会清理，防止数据残留对逻辑产生影响直接每次都清理
+            // 即可：
             CleatStatics();
-#endif
-            // 这里就是不能二次初始化，不管是已经访问了任何的使用Scheduler的操作
-            // 或者已经初始化Init过一次，都算报错：
-            if (Scheduler.isInit) throw Log.NewInvalidOperationException($"{nameof(EasyAni)}.{nameof(Init)} 不能二次初始化或在访问了 {nameof(Scheduler)} 的任何操作后初始化，请检查");
 
             EasyAni.safeMode = safeMode;
 
@@ -36,8 +34,6 @@ namespace EasyAniLib
             Log.Info($"🍓 EasyAni 初始化完毕 =>（{method}）");
         }
 
-        // 在Unity7版本加上特性就可以自动清理了：
-#if UNITY_EDITOR && !UNITY_7000_0_OR_NEWER
         /// <summary>
         /// 当 Unity 设置在每次 Play 时不加载 Domain 时，那么静态变量便不会清除，所以需要手动调用下。
         /// 但是发布后就没这个问题，所以只在编辑器中使用。
@@ -45,8 +41,11 @@ namespace EasyAniLib
         static void CleatStatics()
         {
             /* EasyAni: */
+#if UNITY_EDITOR
             ctrlKeysHinted = false;
             speedKeysHinted = false;
+#endif
+            
             ctxClearOnReset = false;
 
             /* Cache: */
@@ -63,7 +62,7 @@ namespace EasyAniLib
             /* Ani: */
             Ani.cacheDict.Clear();
             Ani.globalDict.Clear();
-            
+
             /* PoolMgr： */
             PoolMgr.poolMgrDict.Clear();
 
@@ -73,20 +72,21 @@ namespace EasyAniLib
             Group.sequenceSn = 0;
             Group.groupSn = 0;
 
-            /* Events Listener: */
-            listenerDict_editor.Clear();
-
-            /* Ctrler Editor: */
-            EasyAniCtrlerEditor.ClearStatics();
-
-            /* Scheduler Editor: */
-            SchedulerEditor.ClearStatics();
-
             /* Preset: */
             NumCache.cache = null;
-        }
 
+            // 这些为编译器特有的，排除掉：
+#if UNITY_EDITOR
+            /* Events Listener: */
+            listenerDict_editor.Clear();
+            
+            /* Ctrler Editor: */
+            EasyAniCtrlerEditor.ClearStatics();
+            
+            /* Scheduler Editor: */
+            SchedulerEditor.ClearStatics();
 #endif
+        }
 
         static int PauseAllImpl(Filter filter)
         {
@@ -193,7 +193,7 @@ namespace EasyAniLib
                 // 这里不能包含withs，因为这些元素是从core中维护的
                 // 所以导致会重复dispose：
                 Group.DisposeAny(ani, false);
-            },  filter);
+            }, filter);
         }
 
         static int ForEachAllImpl<T>(AniAction<T> cb, T arg, Filter filter)
@@ -264,6 +264,7 @@ namespace EasyAniLib
         // 这里实现全部加上这个标记，这样caller不用再加了也会在发布后被剔除了：
         // 这里用hash 而不用 instantID，因为那会多一个判断：
         static void AddListenerToDict_Editor(__EventsListener__ listener) => listenerDict_editor.Add(listener.gameObject.GetHashCode(), listener);
+
         static void RemoveListenerFromDict_Editor(__EventsListener__ listener) => listenerDict_editor.Remove(listener.gameObject.GetHashCode());
 #endif
 
@@ -314,7 +315,9 @@ namespace EasyAniLib
             // 三个反注册的方法，它们在调用时一定都有，因为前三个维护了变量记录着有无，
             // 最后一个在编辑器下必然有：
             internal void UnregisterEnable(AniCore core) => UnregisterList(ref enableList, core);
+
             internal void UnregisterDisable(AniCore core) => UnregisterList(ref disableList, core);
+
             internal void UnregisterDestroy(AniCore core) => UnregisterList(ref destroyList, core);
 
             void UnregisterList(ref RefList<AniCore> list, AniCore core)

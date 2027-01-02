@@ -92,6 +92,11 @@ namespace EasyAniLib
         public bool cantCompile => isExpired || !core.canCompile;
 
         /// <summary>
+        /// 对于 Tween 类的 Ani 是否正在运行中？isAlive 的语义化表达：
+        /// </summary>
+        public bool isDoing => isAlive;
+
+        /// <summary>
         /// 当前 Ani 是否处于“终结状态”：<c>expired || isEnded</c>。
         /// <para/>
         /// 覆盖所有终结路径：

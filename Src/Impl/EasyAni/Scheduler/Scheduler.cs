@@ -34,7 +34,9 @@ internal sealed partial class Scheduler : MonoBehaviour
         int lateCap = LateCap)
     {
         // 仅仅在没有初始化时初始化：
-        if (isInit) return _ins;
+        // 这里不要直接返回，因为可能重新加载当前场景，那么需要
+        // 重新初始化数据：
+        // if (isInit) return _ins;
 
         // 创建Mono：
         var s = CreateScheduler();
@@ -50,11 +52,8 @@ internal sealed partial class Scheduler : MonoBehaviour
         s.cmdQueue = new(sum / 10);
         s.fixedLastTime = Time.realtimeSinceStartup;
 
-#if UNITY_EDITOR
-        // 在Unity7中虽然标注了会自动清理，但好像重复启动还是会残留
-        // 所以手动在这里清理：
+        // 这里需要每次都先删除，因为可能会重新加载场景，那么不能有两个：
         SceneManager.sceneLoaded -= OnSceneLoaded;
-#endif
 
         // 最后再把loaded事件添加：
         // 这个委托可以不先提出来成为一个静态委托，因为都是要new一次
@@ -108,6 +107,15 @@ internal sealed partial class Scheduler : MonoBehaviour
 
     static Scheduler CreateScheduler()
     {
+        // 这里需要先find，防止二次创建scheduler：
+        var scheduler = FindAnyObjectByType<Scheduler>();
+
+        if (scheduler != null)
+        {
+            Log.Warning($"在调用 {nameof(EasyAni)}.{nameof(Init)}() 时，当前调度器 {nameof(Scheduler)} 已经存在，请检查是否存在二次初始化");
+            return scheduler;
+        }
+
         var go = new GameObject("[EasyAni Scheduler]");
 
 #if UNITY_EDITOR
@@ -116,7 +124,6 @@ internal sealed partial class Scheduler : MonoBehaviour
 #endif
 
         DontDestroyOnLoad(go);
-
         return go.AddComponent<Scheduler>();
     }
 
@@ -175,12 +182,16 @@ internal sealed partial class Scheduler : MonoBehaviour
 
     // 返回一个添加位置的下标：
     internal static void AddPaused(AniCore core) => ins.pauseList.Add(core, SyncType.Pause);
+
     internal static void RemovePaused(AniCore core) => ins.pauseList.RemoveAt(core.pauseIdx, SyncType.Pause);
 
     // 封装的直接添加到对应列表中：
     internal static void AddFixed(AniCore core) => ins.fixedList.Add(core, SyncType.Schedule);
+
     internal static void AddUpdate(AniCore core) => ins.updateList.Add(core, SyncType.Schedule);
+
     internal static void RemoveFixed(AniCore core) => ins.fixedList.RemoveAt(core.scheduleIdx, SyncType.Schedule);
+
     internal static void RemoveUpdate(AniCore core) => ins.updateList.RemoveAt(core.scheduleIdx, SyncType.Schedule);
 
     // 这里专给调度列表使用，因为都是update list：
@@ -264,7 +275,6 @@ internal static partial class ScheduleImpl
 
 #if UNITY_EDITOR
     static readonly HashSet<object> debugSet = new();
-
     static void DebugListDuplicates<L>(ref L list)
         where L : struct, ISwapList
     {

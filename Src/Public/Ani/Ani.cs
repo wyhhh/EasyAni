@@ -568,7 +568,7 @@ namespace EasyAniLib
         /// <summary>
         /// OneShot.Play 的快捷方式：
         /// </summary>
-        public static Ani Play(this GameObject go, string aniName, int layer = 0) => Ani.OneShot(go, aniName).Play();
+        public static Ani Play(this GameObject go, string aniName, int layer = 0) => Ani.OneShot(go, aniName, layer).Play();
         
         /// <summary>
         /// 把 <see cref="object"/>（装箱的 <see cref="AniCore"/>，通常来自 <see cref="Ani.coreObj"/>）

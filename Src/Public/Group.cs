@@ -1299,6 +1299,8 @@ namespace EasyAniLib
             return false;
         }
 
+#if UNITY_EDITOR
         static bool ctrlKeysHinted, speedKeysHinted;
+#endif
     }
 }
